@@ -59,7 +59,10 @@ No trae `station_ids`, `region_ids` ni `times`.
 
 ### 1.2 Ecobici viajes históricos
 
-- **Origen:** `datahistorica/` (local, no versionado). Son **81 CSV mensuales**, de **2020-01 a 2026-10** (**falta 2025-04**), con 5.07 GB y 81,857,024 filas.
+- **Fuente oficial:** `https://ecobici.cdmx.gob.mx/datos-abiertos/`, sección "Información Histórica": un CSV por mes,
+  agrupado por año (desde 2010-02), con enlaces a `https://ecobici.cdmx.gob.mx/wp-content/uploads/<AAAA>/<MM>/<nombre>.csv`.
+  La carpeta de subida **no coincide con el mes de los datos**, y la página **no declara una licencia**.
+- **Copia local:** `datahistorica/` (descarga manual, no versionada). Son **81 CSV mensuales**, de **2020-01 a 2026-10** (**falta 2025-04**), con 5.07 GB y 81,857,024 filas.
 - Encoding UTF-8 sin BOM, separados por coma. **Cada archivo contiene los viajes cuyo ARRIBO ocurrió en ese mes.**
 
 **Esquema canónico** (se asigna **por posición**; los nombres crudos tienen 7 variantes, ver [A.2](#a2-viajes-históricos)):

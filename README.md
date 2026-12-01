@@ -85,11 +85,66 @@ Detalle completo en [`docs/EXPLORACION.md`](docs/EXPLORACION.md).
 ```
 notebooks/        exploración por fuente (01_ecobici_gbfs, 02_ecobici_historico, 03_simat)
 scripts/          utilidades (snapshot_gbfs.py)
-data/raw/         respuestas crudas de las APIs (no versionado)
-data/snapshots/   snapshots periódicos de GBFS (no versionado)
-docs/             documentación de la exploración
-datahistorica/    viajes históricos de Ecobici (no versionado)
+docs/             documentación de la exploración y diagramas
+data/raw/         respuestas crudas de las APIs y archivos descargados   (no versionado)
+data/snapshots/   snapshots periódicos de GBFS                           (no versionado)
+datahistorica/    viajes históricos de Ecobici                           (no versionado)
 ```
+
+## Datos: qué no está en el repo y cómo obtenerlo
+
+Los datos **no se suben a GitHub**: pesan ~5 GB, y las respuestas de las APIs son evidencia local de cada corrida.
+`.gitignore` excluye `datahistorica/`, `data/raw/*` y `data/snapshots/*`; solo se versionan los `.gitkeep`, para
+conservar la estructura de carpetas.
+
+![Datos locales: Ecobici datos abiertos se descarga a mano a datahistorica/; GBFS lo descargan el notebook 01 (a data/raw/) y snapshot_gbfs.py (a data/snapshots/); el SIMAT lo descarga el notebook 03 (a data/raw/simat/); el notebook 02 genera cachés en data/raw/derivados/](docs/diagramas/datos-locales.png)
+
+Versión interactiva: [`docs/diagramas/datos-locales.html`](docs/diagramas/datos-locales.html).
+
+### Así se ve la carpeta con los datos descargados
+
+```
+chirpmap/
+├── datahistorica/                         ← MANUAL (ver abajo)
+│   ├── 2020-01.csv … 2022-08.csv
+│   ├── 202209.csv
+│   ├── ecobici_2022_10.csv … ecobici_2024_enero.csv
+│   ├── datosabiertos_2023_octubre.csv, datos_abiertos_2024_03-1-1.csv, …
+│   ├── 2024-02.csv … 2026-05.csv          (2024-05-1.csv, 2025-10-1.csv con sufijo)
+│   └── public_data_web_2026-06.csv … public_data_web_2026-10.csv
+└── data/
+    ├── raw/                               ← automático (notebooks 01 y 03)
+    │   ├── gbfs_<UTC>.json
+    │   ├── station_information_<UTC>.json
+    │   ├── station_status_<UTC>.json
+    │   ├── system_alerts_<UTC>.json
+    │   ├── simat/
+    │   │   ├── 25RAMA.zip                 (9 .xls, uno por contaminante)
+    │   │   ├── RAMAxls.pdf                (especificación oficial)
+    │   │   └── manifest_25RAMA.json, manifest_RAMAxls.json   (URL, SHA-256, Last-Modified)
+    │   └── derivados/                     ← lo genera el notebook 02 (cachés CSV)
+    └── snapshots/                         ← automático (scripts/snapshot_gbfs.py)
+        ├── station_status_<UTC>.json
+        └── system_alerts_<UTC>.json       (mismo <UTC> que su station_status)
+```
+
+`<UTC>` tiene el formato `YYYYMMDDTHHMMSSZ` (por ejemplo `20261201T195209Z`).
+
+### Cómo obtener cada fuente
+
+| carpeta | fuente | cómo se obtiene |
+|---|---|---|
+| `datahistorica/` | [Ecobici: datos abiertos](https://ecobici.cdmx.gob.mx/datos-abiertos/), sección **"Información Histórica"** | **A mano.** Descarga un CSV por mes (la página los agrupa por año, de 2010-02 a la fecha) y guárdalo **con el nombre original**. El notebook 02 reconoce las 5 convenciones de nombre, incluidos los meses en español y los sufijos `-1`, `_2`. La exploración usó de 2020-01 a 2026-10 (falta 2025-04). |
+| `data/raw/*.json` | [GBFS Ecobici](https://gbfs.mex.lyftbikes.com/gbfs/gbfs.json) | **Automático** al correr `notebooks/01_ecobici_gbfs.ipynb`. Si ya hay una copia, la reutiliza; nunca consulta el mismo feed más de una vez por minuto. |
+| `data/snapshots/` | GBFS (`station_status` + `system_alerts`) | **Automático** con `.venv/bin/python scripts/snapshot_gbfs.py`. Cada corrida guarda un par con el mismo timestamp. |
+| `data/raw/simat/` | [SIMAT, red RAMA](http://www.aire.cdmx.gob.mx/rama.php) | **Automático** al correr `notebooks/03_simat.ipynb`. Baja una sola vez `descargas/Opendata/Bases_publicas/RAMA/25RAMA.zip` y el PDF de especificación, y escribe un manifest con el SHA-256. |
+| `data/raw/derivados/` | `datahistorica/` | **Automático** al correr `notebooks/02_ecobici_historico.ipynb` (tarda ~10 min la primera vez). Con `RECALCULAR = True` se regenera. |
+
+> **Licencia de los viajes históricos:** la página de datos abiertos de Ecobici no declara una licencia de uso,
+> así que este repo **no redistribuye** los CSV: cada quien los descarga de la fuente oficial.
+
+> **SIMAT:** el CSV anual (`opendata/anuales_horarios_gz/...`) ya no está publicado (404). Si el ZIP cambia de
+> versión, el SHA-256 del manifest no coincidirá con el nuevo archivo; ver `docs/EXPLORACION.md`.
 
 ## Cómo correrlo
 
@@ -99,7 +154,9 @@ Requiere Python 3.12.
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-# abrir los notebooks
+# 1. descargar a mano los viajes históricos a datahistorica/ (ver "Datos" arriba)
+
+# 2. abrir los notebooks (01 y 03 descargan sus datos solos)
 .venv/bin/jupyter notebook notebooks/
 
 # guardar un snapshot de station_status + system_alerts (máx. 1 vez por minuto)
