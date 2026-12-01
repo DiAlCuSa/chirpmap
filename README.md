@@ -3,8 +3,9 @@
 Reporte diario de la Ciudad de México construido con datos abiertos:
 **Ecobici** (estado de estaciones en tiempo real vía GBFS y viajes históricos) y **calidad del aire** (SIMAT).
 
-> **Estado actual: exploración de datos.** Todavía no hay pipeline ni automatización.
-> El objetivo de esta etapa es entender cada fuente (campos reales, formatos, problemas) antes de construir nada.
+> **Estado actual: exploración de datos completa.** Todavía no hay pipeline ni automatización.
+> Lo aprendido de cada fuente, y las validaciones que el pipeline tendrá que hacer, están en
+> [`docs/EXPLORACION.md`](docs/EXPLORACION.md).
 
 ## Fuentes
 
@@ -34,7 +35,8 @@ Reporte diario de la Ciudad de México construido con datos abiertos:
   - [x] Estructura, hora 1–24, evidencia de zona horaria, estaciones y unidades
   - [x] Faltantes (`-99`) por estación y mes; umbrales de completitud
   - [x] Serie diaria y perfil horario de PM2.5 y O3 en 3 estaciones
-- [ ] **Parte 4: documentación** en [`docs/EXPLORACION.md`](docs/EXPLORACION.md) (en construcción)
+- [x] **Parte 4: documentación**: [`docs/EXPLORACION.md`](docs/EXPLORACION.md), con campos reales, problemas,
+  validaciones que debe hacer el pipeline y preguntas abiertas
 
 ## Flujo de datos: Parte 1 (GBFS)
 
