@@ -24,7 +24,11 @@ Reporte diario de la Ciudad de México construido con datos abiertos:
   - [x] Script de snapshots y comparación entre dos momentos
   - [x] Mapa de ocupación (nominal vs funcional)
   - [x] Resumen de métricas clave (`resumen_gbfs`, base del reporte diario)
-- [ ] **Parte 2: viajes históricos de Ecobici**
+- [x] **Parte 2: viajes históricos de Ecobici**: [`notebooks/02_ecobici_historico.ipynb`](notebooks/02_ecobici_historico.ipynb)
+  - [x] Inventario (81 archivos, 2020-01 a 2026-10), inspección en crudo y esquemas de columnas
+  - [x] Cruce de estaciones con GBFS por régimen
+  - [x] Calidad: faltantes, duplicados, duraciones, estaciones inexistentes
+  - [x] Viajes por día, perfil horario, top 10 de estaciones y demografía (solo en agregados)
 - [ ] **Parte 3: calidad del aire (SIMAT)**
 - [ ] **Parte 4: documentación** en [`docs/EXPLORACION.md`](docs/EXPLORACION.md) (en construcción)
 
@@ -45,6 +49,17 @@ Versión interactiva, con las tarjetas de reglas, validaciones y hallazgos: [`do
 - `system_alerts` existe, pero lista las estaciones afectadas **en texto libre**, sin `station_ids` ni fechas.
   No sirve para automatizar: el estado de la estación (`is_renting` / `is_returning`) es la fuente confiable.
 - ~8 % de la capacidad instalada no funciona (casi todo bicis dañadas), y se concentra en el centro de la ciudad.
+
+## Hallazgos hasta ahora (viajes históricos, 2020–2026)
+
+- 81 archivos mensuales con **5 convenciones de nombre** y **7 esquemas de columnas** que van y vienen
+  (incluida una columna con nombre repetido). Se normalizan a un esquema canónico **por posición**.
+- **Cambio de régimen en septiembre de 2022**: los IDs de bici pasan de ≤5 a 7 dígitos, y las estaciones pasan a tener
+  ceros a la izquierda y fusiones (`271-272`). Desde 2022-10 el **100 %** de los viajes cruza con GBFS. En el sistema
+  anterior cruza el 93 %, o el 98.6 % si se toman en cuenta las estaciones fusionadas.
+- **Los archivos de 2021-03 a 2021-05 usan reloj de 12 h sin AM/PM**: sus horas no sirven para perfiles horarios.
+- El uso creció **5×** con el sistema nuevo, llegó a su máximo en 2024 (~61 mil viajes/día) y bajó ~10–15 % en 2025–2026.
+- El perfil horario (picos a las 8 h y a las 18 h entre semana; a las 13 h en fin de semana) es igual en ambos sistemas.
 
 Detalle completo en [`docs/EXPLORACION.md`](docs/EXPLORACION.md).
 
