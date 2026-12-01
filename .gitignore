@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Datos del proyecto (pesados, no se suben a GitHub) ----
+datahistorica/
+data/raw/*
+!data/raw/.gitkeep
+data/snapshots/*
+!data/snapshots/.gitkeep
+
+# Borradores y recibos de archify (el diagrama final vive en docs/diagramas/)
+.archify/
