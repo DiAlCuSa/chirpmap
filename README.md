@@ -1,2 +1,83 @@
 # chirpmap
-LoRa signal coverage map of Mexico City built from bike rides, with ML signal prediction and an MCP server for AI agents.
+
+Reporte diario de la Ciudad de México construido con datos abiertos:
+**Ecobici** (estado de estaciones en tiempo real vía GBFS y viajes históricos) y **calidad del aire** (SIMAT).
+
+> **Estado actual: exploración de datos.** Todavía no hay pipeline ni automatización.
+> El objetivo de esta etapa es entender cada fuente (campos reales, formatos, problemas) antes de construir nada.
+
+## Fuentes
+
+| Fuente | Qué trae | URL |
+|---|---|---|
+| Ecobici GBFS | Estaciones, disponibilidad en tiempo real, alertas | `https://gbfs.mex.lyftbikes.com/gbfs/gbfs.json` |
+| Ecobici viajes históricos | Un CSV por mes (2020–2025, con huecos) | archivos locales en `datahistorica/` (no versionados) |
+| SIMAT | Calidad del aire horaria (PM2.5, O3) | `aire.cdmx.gob.mx` *(pendiente)* |
+
+## Avance
+
+- [x] **Setup**: entorno, estructura y `.gitignore` para datos pesados
+- [x] **Parte 1: Ecobici en tiempo real (GBFS)**: [`notebooks/01_ecobici_gbfs.ipynb`](notebooks/01_ecobici_gbfs.ipynb)
+  - [x] Índice de feeds, `station_information` y `station_status`
+  - [x] Unión, grupos de estaciones (operativa con dato fresco / sin dato confiable / no operativa), vacías y llenas
+  - [x] `system_alerts`
+  - [x] Script de snapshots y comparación entre dos momentos
+  - [x] Mapa de ocupación (nominal vs funcional)
+  - [x] Resumen de métricas clave (`resumen_gbfs`, base del reporte diario)
+- [ ] **Parte 2: viajes históricos de Ecobici**
+- [ ] **Parte 3: calidad del aire (SIMAT)**
+- [ ] **Parte 4: documentación** en [`docs/EXPLORACION.md`](docs/EXPLORACION.md) (en construcción)
+
+## Flujo de datos: Parte 1 (GBFS)
+
+![Flujo de datos de Ecobici GBFS: la API alimenta al notebook (fetch_json → data/raw/) y al script de snapshots (snapshot_gbfs.py → data/snapshots/); ambos pasan por validación y clasificación, que produce el resumen de métricas y el mapa de ocupación](docs/diagramas/gbfs-parte1.png)
+
+Versión interactiva, con las tarjetas de reglas, validaciones y hallazgos: [`docs/diagramas/gbfs-parte1.html`](docs/diagramas/gbfs-parte1.html)
+(descárgala y ábrela en el navegador; GitHub no renderiza HTML).
+
+## Hallazgos hasta ahora (GBFS, 2026-12-01)
+
+- El feed no declara `version` y usa banderas 0/1: parece **GBFS 1.0**.
+- Cada estación tiene tres identificadores: `station_id` (interno), `short_name` (número de cicloestación,
+  con ceros a la izquierda como `"090"`) y `name` (`"CE-710 …"`). Hay 12 estaciones fusionadas, como `"390-391"`.
+- De 677 estaciones, ~93 % están operativas y con dato fresco. El resto, o no reportan desde hace más de 60 min,
+  o están cerradas.
+- `system_alerts` existe, pero lista las estaciones afectadas **en texto libre**, sin `station_ids` ni fechas.
+  No sirve para automatizar: el estado de la estación (`is_renting` / `is_returning`) es la fuente confiable.
+- ~8 % de la capacidad instalada no funciona (casi todo bicis dañadas), y se concentra en el centro de la ciudad.
+
+Detalle completo en [`docs/EXPLORACION.md`](docs/EXPLORACION.md).
+
+## Estructura
+
+```
+notebooks/        exploración por fuente (01_ecobici_gbfs, 02_ecobici_historico, 03_simat)
+scripts/          utilidades (snapshot_gbfs.py)
+data/raw/         respuestas crudas de las APIs (no versionado)
+data/snapshots/   snapshots periódicos de GBFS (no versionado)
+docs/             documentación de la exploración
+datahistorica/    viajes históricos de Ecobici (no versionado)
+```
+
+## Cómo correrlo
+
+Requiere Python 3.12.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# abrir los notebooks
+.venv/bin/jupyter notebook notebooks/
+
+# guardar un snapshot de station_status + system_alerts (máx. 1 vez por minuto)
+.venv/bin/python scripts/snapshot_gbfs.py
+```
+
+Los notebooks guardan cada respuesta de la API en `data/raw/` y, al re-ejecutarse, usan esa copia local
+en lugar de volver a consultar el servicio.
+
+## Visión a largo plazo
+
+Mapa de cobertura de señal LoRa de la Ciudad de México construido a partir de recorridos en bicicleta,
+con predicción de señal mediante ML y un servidor MCP para agentes de IA.

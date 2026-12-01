@@ -228,3 +228,6 @@ data/raw/*
 !data/raw/.gitkeep
 data/snapshots/*
 !data/snapshots/.gitkeep
+
+# Borradores y recibos de archify (el diagrama final vive en docs/diagramas/)
+.archify/
