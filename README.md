@@ -4,8 +4,9 @@ Reporte diario de la Ciudad de México construido con datos abiertos:
 **Ecobici** (estado de estaciones en tiempo real vía GBFS y viajes históricos) y **calidad del aire** (SIMAT).
 
 > **Estado actual: exploración de datos completa.** Todavía no hay pipeline ni automatización.
-> Lo aprendido de cada fuente, y las validaciones que el pipeline tendrá que hacer, están en
-> [`docs/EXPLORACION.md`](docs/EXPLORACION.md).
+> - [`docs/NOTEBOOKS.md`](docs/NOTEBOOKS.md): qué hace cada notebook, cómo y qué produce.
+> - [`docs/EXPLORACION.md`](docs/EXPLORACION.md): lo aprendido de cada fuente, las validaciones que el pipeline tendrá
+>   que hacer y las preguntas abiertas.
 
 ## Fuentes
 
@@ -122,6 +123,7 @@ chirpmap/
     │   │   ├── 25RAMA.zip                 (9 .xls, uno por contaminante)
     │   │   ├── RAMAxls.pdf                (especificación oficial)
     │   │   └── manifest_25RAMA.json, manifest_RAMAxls.json   (URL, SHA-256, Last-Modified)
+    │   ├── mapa_base/                     ← mosaicos de OpenStreetMap del mapa del notebook 01 (+ .json)
     │   └── derivados/                     ← lo genera el notebook 02 (cachés CSV)
     └── snapshots/                         ← automático (scripts/snapshot_gbfs.py)
         ├── station_status_<UTC>.json
@@ -138,6 +140,7 @@ chirpmap/
 | `data/raw/*.json` | [GBFS Ecobici](https://gbfs.mex.lyftbikes.com/gbfs/gbfs.json) | **Automático** al correr `notebooks/01_ecobici_gbfs.ipynb`. Si ya hay una copia, la reutiliza; nunca consulta el mismo feed más de una vez por minuto. |
 | `data/snapshots/` | GBFS (`station_status` + `system_alerts`) | **Automático** con `.venv/bin/python scripts/snapshot_gbfs.py`. Cada corrida guarda un par con el mismo timestamp. |
 | `data/raw/simat/` | [SIMAT, red RAMA](http://www.aire.cdmx.gob.mx/rama.php) | **Automático** al correr `notebooks/03_simat.ipynb`. Baja una sola vez `descargas/Opendata/Bases_publicas/RAMA/25RAMA.zip` y el PDF de especificación, y escribe un manifest con el SHA-256. |
+| `data/raw/mapa_base/` | [OpenStreetMap](https://www.openstreetmap.org/copyright) (mosaicos) | **Automático** al correr el mapa del notebook 01 (`contextily`). Se descarga una sola vez y se identifica con un `User-Agent` del proyecto, como exige la [política de uso de mosaicos de OSM](https://operations.osmfoundation.org/policies/tiles/). © OpenStreetMap contributors. |
 | `data/raw/derivados/` | `datahistorica/` | **Automático** al correr `notebooks/02_ecobici_historico.ipynb` (tarda ~10 min la primera vez). Con `RECALCULAR = True` se regenera. |
 
 > **Licencia de los viajes históricos:** la página de datos abiertos de Ecobici no declara una licencia de uso,
