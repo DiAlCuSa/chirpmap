@@ -12,7 +12,7 @@ Reporte diario de la Ciudad de México construido con datos abiertos:
 |---|---|---|
 | Ecobici GBFS | Estaciones, disponibilidad en tiempo real, alertas | `https://gbfs.mex.lyftbikes.com/gbfs/gbfs.json` |
 | Ecobici viajes históricos | Un CSV por mes (2020–2025, con huecos) | archivos locales en `datahistorica/` (no versionados) |
-| SIMAT | Calidad del aire horaria (PM2.5, O3) | `aire.cdmx.gob.mx` *(pendiente)* |
+| SIMAT (RAMA) | Calidad del aire horaria (PM2.5, O3 y otros), un `.xls` por contaminante | `http://www.aire.cdmx.gob.mx/descargas/Opendata/Bases_publicas/RAMA/25RAMA.zip` |
 
 ## Avance
 
@@ -29,7 +29,11 @@ Reporte diario de la Ciudad de México construido con datos abiertos:
   - [x] Cruce de estaciones con GBFS por régimen
   - [x] Calidad: faltantes, duplicados, duraciones, estaciones inexistentes
   - [x] Viajes por día, perfil horario, top 10 de estaciones y demografía (solo en agregados)
-- [ ] **Parte 3: calidad del aire (SIMAT)**
+- [x] **Parte 3: calidad del aire (SIMAT)**: [`notebooks/03_simat.ipynb`](notebooks/03_simat.ipynb)
+  - [x] Descarga del ZIP anual de RAMA 2025 (con manifest SHA-256) y especificación oficial
+  - [x] Estructura, hora 1–24, evidencia de zona horaria, estaciones y unidades
+  - [x] Faltantes (`-99`) por estación y mes; umbrales de completitud
+  - [x] Serie diaria y perfil horario de PM2.5 y O3 en 3 estaciones
 - [ ] **Parte 4: documentación** en [`docs/EXPLORACION.md`](docs/EXPLORACION.md) (en construcción)
 
 ## Flujo de datos: Parte 1 (GBFS)
@@ -60,6 +64,17 @@ Versión interactiva, con las tarjetas de reglas, validaciones y hallazgos: [`do
 - **Los archivos de 2021-03 a 2021-05 usan reloj de 12 h sin AM/PM**: sus horas no sirven para perfiles horarios.
 - El uso creció **5×** con el sistema nuevo, llegó a su máximo en 2024 (~61 mil viajes/día) y bajó ~10–15 % en 2025–2026.
 - El perfil horario (picos a las 8 h y a las 18 h entre semana; a las 13 h en fin de semana) es igual en ambos sistemas.
+
+## Hallazgos hasta ahora (SIMAT 2025)
+
+- El CSV anual ya no está publicado (404). La fuente vigente es un ZIP con un `.xls` por contaminante, en formato ancho
+  (una columna por estación) y con `-99` como código de faltante.
+- La hora va de **1 a 24** (no existe la hora 0). La zona horaria no está documentada, pero el pico de ozono a las 14–15 h
+  indica **hora local** (UTC−6 en 2025).
+- Faltan **31 % de las horas de O3 y 48 % de las de PM2.5**. Varias estaciones no tienen ningún dato en todo el año, y otras
+  se apagan durante meses. Solo 6 de 22 estaciones de PM2.5 tienen al menos 75 % de horas válidas.
+- PM2.5 alcanza su máximo a media mañana y en abril (temporada seca); el pico del año fue la madrugada del 1 de enero
+  (pirotecnia). El O3 alcanza su máximo a las 14 h y en marzo.
 
 Detalle completo en [`docs/EXPLORACION.md`](docs/EXPLORACION.md).
 

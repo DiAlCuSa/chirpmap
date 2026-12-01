@@ -75,6 +75,43 @@ Notebook: `notebooks/02_ecobici_historico.ipynb`. Los resúmenes derivados está
 - La `271-272` (Jesús García – Carlos J. Meneses) es la estación con más uso y está desbalanceada: 1.06 M llegadas contra 0.66 M salidas.
 - Demografía (solo agregados): ~68–72 % M, ~26–29 % F. Mediana de edad: 33 años (sistema anterior) y 32 (actual).
 
+## SIMAT (RAMA) 2025: hallazgos (Parte 3)
+
+Fuente: `http://www.aire.cdmx.gob.mx/descargas/Opendata/Bases_publicas/RAMA/25RAMA.zip`
+(3,118,698 bytes; SHA-256 `9e9a66aec9efc2e6e6eec287ced67855ebed845e35b9da77e5f798157abae23a`;
+`Last-Modified` 2026-05-13; descargado el 2026-12-01). Especificación: `http://www.aire.cdmx.gob.mx/descargas/datos/excel/RAMAxls.pdf`.
+Notebook: `notebooks/03_simat.ipynb`.
+
+### Acceso
+- El sitio está en "versión ligera por mantenimiento". El CSV.gz anual (`opendata/anuales_horarios_gz/contaminantes_AAAA.csv.gz`) responde **404**.
+- La URL del ZIP no aparece como enlace: la arma `js/funciones-ind.js` como `ruta + AA + "RAMA.zip"`.
+- El ZIP trae 9 `.xls` (CO, NO, NO2, NOX, O3, PM10, PM25, PMCO, SO2). **PM25, NO y NOX se modificaron el 2026-05-13 y el resto el 2026-01-27.**
+- pandas 3 marca el motor `xlrd` como obsoleto y recomienda `calamine`.
+
+### Formato
+- Una hoja por archivo, sin metadatos. Encabezado: `FECHA`, `HORA` y una columna por clave de estación (formato ancho).
+- `FECHA` es un **número de serie de Excel** (sistema 1900), no texto.
+- **`HORA` va de 1 a 24**: existe la hora 24 y no existe la hora 0. Hay 8,760 filas (365 × 24), sin días ni horas faltantes ni duplicadas.
+- Unidades (PDF): **O3 en ppb y PM2.5 en µg/m³**. Los valores son enteros.
+- **Supuesto (no documentado):** "hora N" = periodo (N−1):00–N:00 del mismo día → `inicio = FECHA + (HORA − 1) h`.
+- **Zona horaria (no documentada):** el pico de O3 en la HORA 15 y el mínimo en la HORA 7 indican hora local (UTC−6 fija en 2025), no UTC.
+
+### Estaciones
+- O3 tiene 36 columnas y PM2.5 tiene 22. 22 estaciones miden ambos; 14 miden solo O3.
+- **Columnas sin ningún dato en el año:** O3: SFE, SJA, COY; PM2.5: SFE, MGH, XAL (y MON con 98 % de faltantes).
+- Los nombres y coordenadas no vienen en el `.xls`.
+
+### Faltantes
+- Se marcan **solo con `-99`**: no hay `NaN`, otros negativos ni centinelas. No hay sensores "pegados" (la racha máxima de un mismo valor es de 13 h).
+- **Faltan 30.6 % de las horas de O3 y 47.6 % de las de PM2.5.** Los faltantes vienen en **bloques de meses** (estaciones apagadas) y se concentran en octubre–diciembre.
+- Estaciones con al menos 75 % de horas válidas: **O3 19/36, PM2.5 6/22** (CCA, MER, NEZ, PED, TLA, UAX).
+
+### Patrones (CCA, MER, TLA)
+- Pico de PM2.5 a las 10–11 h; pico de O3 a las 14 h; mínimo de O3 a las 6 h.
+- Por estación del año: PM2.5 es máximo en **abril** y mínimo en **septiembre**; O3 es máximo en **marzo** y mínimo en **junio** (lluvias).
+- La hora con más PM2.5 del año fue el **2025-01-01 a las 05:00 en NEZ (268 µg/m³)**: pirotecnia de Año Nuevo. Otros días altos: 25-dic y 17–19 de abril.
+- CCA (sur) tiene menos PM2.5 pero más O3 que MER y TLA.
+
 ## Ideas para después
 
 ### Extraer estaciones de las alertas con un LLM
