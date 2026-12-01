@@ -9,6 +9,8 @@ Fuentes: Ecobici en tiempo real (GBFS), viajes históricos de Ecobici y calidad 
 | [`notebooks/02_ecobici_historico.ipynb`](../notebooks/02_ecobici_historico.ipynb) | Viajes históricos (`datahistorica/`) |
 | [`notebooks/03_simat.ipynb`](../notebooks/03_simat.ipynb) | SIMAT RAMA 2025 |
 
+Qué hace cada notebook, cómo y qué produce: [`NOTEBOOKS.md`](NOTEBOOKS.md).
+
 Contenido:
 1. [Qué trae cada fuente](#1-qué-trae-cada-fuente)
 2. [Lo raro o problemático](#2-lo-raro-o-problemático)
